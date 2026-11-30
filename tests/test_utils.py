@@ -690,6 +690,17 @@ def test_iter_slices(value, length):
                 {"url": "http://.../back.jpeg"},
             ],
         ),
+        (
+            '<https://example.com/page/2>; rel="next"; title="a=b"; type="application/json"',
+            [
+                {
+                    "url": "https://example.com/page/2",
+                    "rel": "next",
+                    "title": "a=b",
+                    "type": "application/json",
+                }
+            ],
+        ),
         ("", []),
     ),
 )
