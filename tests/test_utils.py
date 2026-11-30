@@ -697,6 +697,19 @@ def test_parse_header_links(value, expected):
     assert parse_header_links(value) == expected
 
 
+def test_parse_header_links_with_equals_in_param_value():
+    value = '<https://example.com>; rel="next"; title="a=b"; type="text/html"'
+    expected = [
+        {
+            "url": "https://example.com",
+            "rel": "next",
+            "title": "a=b",
+            "type": "text/html",
+        }
+    ]
+    assert parse_header_links(value) == expected
+
+
 @pytest.mark.parametrize(
     "value, expected",
     (
