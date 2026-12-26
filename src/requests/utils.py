@@ -431,7 +431,9 @@ def parse_list_header(value: str) -> list[str]:
     result: list[str] = []
     for item in _parse_list_header(value):
         if item[:1] == item[-1:] == '"':
-            item = unquote_header_value(item[1:-1])
+            # parse_http_list() already unescapes the quoted value, so only
+            # the surrounding quotes remain to be stripped here.
+            item = item[1:-1]
         result.append(item)
     return result
 
@@ -466,7 +468,9 @@ def parse_dict_header(value: str) -> dict[str, str | None]:
             continue
         name, value = item.split("=", 1)
         if value[:1] == value[-1:] == '"':
-            value = unquote_header_value(value[1:-1])
+            # parse_http_list() already unescapes the quoted value, so only
+            # the surrounding quotes remain to be stripped here.
+            value = value[1:-1]
         result[name] = value
     return result
 

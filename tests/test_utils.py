@@ -31,6 +31,7 @@ from requests.utils import (
     iter_slices,
     parse_dict_header,
     parse_header_links,
+    parse_list_header,
     prepend_scheme_if_needed,
     requote_uri,
     select_proxy,
@@ -570,10 +571,28 @@ def test_select_proxies(url, expected, proxies):
     (
         ('foo="is a fish", bar="as well"', {"foo": "is a fish", "bar": "as well"}),
         ("key_without_value", {"key_without_value": None}),
+        ('foo="a\\"b"', {"foo": 'a"b'}),
+        ('foo="a\\\\b"', {"foo": "a\\b"}),
+        ('realm="\\"API\\""', {"realm": '"API"'}),
+        ('foo="\\"\\""', {"foo": '""'}),
+        ('foo="\\"a\\\\b\\""', {"foo": '"a\\b"'}),
     ),
 )
 def test_parse_dict_header(value, expected):
     assert parse_dict_header(value) == expected
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    (
+        ('token, "quoted value"', ["token", "quoted value"]),
+        ('"a\\"b"', ['a"b']),
+        ('"\\"API\\""', ['"API"']),
+        ('"\\"a\\\\b\\""', ['"a\\b"']),
+    ),
+)
+def test_parse_list_header(value, expected):
+    assert parse_list_header(value) == expected
 
 
 @pytest.mark.parametrize(
